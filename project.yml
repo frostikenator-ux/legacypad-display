@@ -1,6 +1,6 @@
 name: iPadDisplay
 options:
-  bundleIdPrefix: com.pedroaqs
+  bundleIdPrefix: com.igor
   deploymentTarget:
     macOS: "13.0"
     iOS: "12.0"
@@ -17,7 +17,7 @@ targets:
       - path: Shared
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.pedroaqs.ipaddisplay.host
+        PRODUCT_BUNDLE_IDENTIFIER: com.igor.ipaddisplay.host
         INFOPLIST_FILE: MacHost/Info.plist
         SWIFT_OBJC_BRIDGING_HEADER: MacHost/iPadDisplayHost-Bridging-Header.h
         PRODUCT_NAME: iPad Display Host
@@ -33,7 +33,7 @@ targets:
       - path: Shared
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.pedroaqs.ipaddisplay.client
+        PRODUCT_BUNDLE_IDENTIFIER: com.igor.ipaddisplay.client
         INFOPLIST_FILE: iPadClient/Info.plist
         PRODUCT_NAME: iPad Display
         TARGETED_DEVICE_FAMILY: "2"
