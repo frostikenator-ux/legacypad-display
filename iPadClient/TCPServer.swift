@@ -2,7 +2,7 @@ import Foundation
 import Darwin
 
 final class TCPServer {
-    var onStatus: ((String) -> Void)?
+    var onStatus: ((String, Bool) -> Void)?
     var onPacket: ((FramePacketType, UInt8, Data) -> Void)?
 
     private let queue = DispatchQueue(label: "iPadDisplay.server", qos: .userInteractive)
@@ -25,11 +25,11 @@ final class TCPServer {
         running = true
         while running {
             if listeningSocket < 0, !openListener() {
-                status("No se pudo abrir el receptor USB")
+                status("Не вдалося відкрити USB-приймач", isStreaming: false)
                 Thread.sleep(forTimeInterval: 1)
                 continue
             }
-            status("Conecta el cable Lightning al Mac")
+            status("Підключіть кабель Lightning до Mac", isStreaming: false)
             var address = sockaddr()
             var length: socklen_t = socklen_t(MemoryLayout<sockaddr>.size)
             let accepted = Darwin.accept(listeningSocket, &address, &length)
@@ -37,10 +37,10 @@ final class TCPServer {
             clientSocket = accepted
             var one: Int32 = 1
             setsockopt(accepted, SOL_SOCKET, SO_NOSIGPIPE, &one, socklen_t(MemoryLayout.size(ofValue: one)))
-            status("Recibiendo pantalla por USB")
+            status("Отримання екрана через USB", isStreaming: true)
             readPackets(from: accepted)
             closeSocket(&clientSocket)
-            status("Cable desconectado; esperando reconexión…")
+            status("Кабель відключено; очікування перепідключення…", isStreaming: false)
         }
     }
 
@@ -100,8 +100,8 @@ final class TCPServer {
         if fd >= 0 { shutdown(fd, SHUT_RDWR); Darwin.close(fd); fd = -1 }
     }
 
-    private func status(_ text: String) {
-        DispatchQueue.main.async { [weak self] in self?.onStatus?(text) }
+    private func status(_ text: String, isStreaming: Bool) {
+        DispatchQueue.main.async { [weak self] in self?.onStatus?(text, isStreaming) }
     }
 }
 

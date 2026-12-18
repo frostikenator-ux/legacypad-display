@@ -24,10 +24,10 @@ final class DisplayViewController: UIViewController {
             statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -40)
         ])
 
-        server.onStatus = { [weak self] text in
+        server.onStatus = { [weak self] text, isStreaming in
             self?.statusLabel.text = text
-            self?.statusLabel.alpha = text.hasPrefix("Recibiendo") ? 0 : 1
-            if !text.hasPrefix("Recibiendo") { self?.decoder.flush() }
+            self?.statusLabel.alpha = isStreaming ? 0 : 1
+            if !isStreaming { self?.decoder.flush() }
         }
         server.onPacket = { [weak self] type, flags, payload in
             switch type {
@@ -35,7 +35,7 @@ final class DisplayViewController: UIViewController {
             case .videoFrame: self?.decoder.decode(payload, keyFrame: flags & 1 == 1)
             }
         }
-        statusLabel.text = "Conecta el cable Lightning al Mac"
+        statusLabel.text = "Підключіть кабель Lightning до Mac"
         server.start()
     }
 
